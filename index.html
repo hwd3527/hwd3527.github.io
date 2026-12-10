@@ -1,31 +1,420 @@
----
-layout: default
----
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jrobin — 명함지갑 · 모임총무 · 찰나의하루 · 아트로그</title>
+  <meta name="description" content="명함지갑, 모임총무, 찰나의하루, 아트로그 — 일상을 가볍게 정리하는 Jrobin의 안드로이드 앱">
+  <link rel="icon" href="icons/jrobin.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <style>
+    :root {
+      --orange: #F26A2E;
+      --orange-2: #FF8A4C;
+      --orange-soft: #FFF1EA;
+      --dark: #1E1E1F;
+      --dark-2: #2A2A2C;
+      --dark-line: #3A3A3D;
+      --light: #F3F3F4;
+      --ink: #222225;
+      --muted: #6A6A70;
+      --muted-dark: #A3A3AA;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      color: var(--ink); background: var(--light);
+      line-height: 1.65; -webkit-font-smoothing: antialiased; word-break: keep-all;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    [id] { scroll-margin-top: 16px; }
 
+    /* 공통 라벨/제목 */
+    .label {
+      display: inline-block; background: var(--orange); color: #fff;
+      font-size: 12px; font-weight: 700; letter-spacing: .04em;
+      padding: 5px 14px; border-radius: 999px;
+    }
+    .label.text { background: none; padding: 0; color: var(--orange); }
+    .title { margin-top: 14px; font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; }
+    .title em { font-style: normal; color: var(--orange); }
+    .intro { margin-top: 22px; max-width: 620px; }
+    .intro p { font-size: 16px; }
 
- <div class="post-container">
+    /* ---------- 다크 영역 ---------- */
+    .dark { background: var(--dark); color: #fff; position: relative; overflow: hidden; }
+    .dark::before {
+      content: "JROBIN APPS"; position: absolute; left: 50%; top: 170px; transform: translateX(-50%);
+      font-size: clamp(90px, 17vw, 220px); font-weight: 900; letter-spacing: -0.03em; white-space: nowrap;
+      color: rgba(255,255,255,.035); pointer-events: none;
+    }
+    .dark .intro p { color: #D6D6DB; }
 
-  <h2 class="post-title">Blog</h2>
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; position: relative; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 18px; letter-spacing: .02em; }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; }
+    .topbar nav { display: flex; gap: 26px; font-size: 14px; color: var(--muted-dark); }
+    .topbar nav a { text-decoration: none; }
+    .topbar nav a:hover { color: #fff; }
+    @media (max-width: 760px) { .topbar nav { display: none; } }
 
-  <hr>
+    .hero { padding: 72px 0 40px; position: relative; }
 
-  {% for post in site.posts %}
-    <div class ="post-preview">
-      <span class="post-title">
-        <a class="post-link" href="{{ post.url | prepend: site.baseurl }}">
-          {{ post.title }}
-        </a>
-      </span>
+    .app-grid { margin-top: 48px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; position: relative; }
+    @media (max-width: 900px) { .app-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .app-grid { grid-template-columns: 1fr; } }
+    .app-card {
+      background: var(--dark-2); border: 1px solid var(--dark-line); border-radius: 16px;
+      padding: 22px 20px; display: flex; flex-direction: column; text-decoration: none;
+      transition: border-color .2s, transform .2s;
+    }
+    .app-card:hover { border-color: var(--orange); transform: translateY(-3px); }
+    .app-card .pill {
+      align-self: flex-start; background: #000; color: #fff;
+      font-size: 12.5px; font-weight: 700; padding: 4px 12px; border-radius: 999px;
+    }
+    .app-card .head { margin-top: 18px; display: flex; align-items: center; gap: 12px; }
+    .app-card img { width: 48px; height: 48px; border-radius: 12px; }
+    .app-card h3 { font-size: 19px; font-weight: 800; }
+    .app-card p { margin-top: 12px; font-size: 14px; color: #C8C8CE; flex: 1; }
+    .app-card .more { margin-top: 16px; font-size: 13px; font-weight: 600; color: var(--orange-2); }
 
-      <span class="post-time">
-        <p>{{ post.date | date: "%b %-d, %Y" }}</p>
-      </span>
+    .arrow { display: flex; flex-direction: column; align-items: center; padding: 48px 0 0; position: relative; }
+    .arrow .line { width: 2px; height: 42px; background: linear-gradient(var(--dark), var(--orange)); }
+    .arrow .head {
+      width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent;
+      border-top: 12px solid var(--orange);
+    }
+    .bridge { text-align: center; padding: 24px 0 72px; position: relative; }
+    .bridge strong { display: block; font-size: clamp(20px, 2.6vw, 26px); font-weight: 800; line-height: 1.45; }
+    .bridge strong em { font-style: normal; color: var(--orange-2); }
+    .bridge span { display: block; margin-top: 10px; font-size: 13px; color: var(--muted-dark); }
 
+    /* ---------- 밝은 영역 ---------- */
+    .light { background: var(--light); padding: 88px 0 40px; }
+    .light .intro p { color: #45454B; }
 
+    .feat-list { margin-top: 48px; display: flex; flex-direction: column; gap: 22px; }
+    .feat-card {
+      background: #fff; border-radius: 22px; padding: 34px;
+      box-shadow: 0 6px 24px rgba(0,0,0,.05);
+      display: grid; grid-template-columns: 280px 1fr; gap: 36px;
+    }
+    @media (max-width: 860px) { .feat-card { grid-template-columns: 1fr; gap: 22px; padding: 26px 22px; } }
+    .feat-side .pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--orange-soft); color: var(--orange);
+      font-weight: 800; font-size: 14px; padding: 6px 16px 6px 6px; border-radius: 999px;
+    }
+    .feat-side .pill img { width: 30px; height: 30px; border-radius: 50%; }
+    .feat-side h3 { margin-top: 18px; font-size: 26px; font-weight: 800; letter-spacing: -0.01em; }
+    .feat-side .lead { margin-top: 6px; font-size: 15.5px; font-weight: 600; color: #45454B; }
+    .feat-side .desc { margin-top: 12px; font-size: 14px; color: var(--muted); }
+    .feat-side .for { margin-top: 14px; font-size: 13.5px; color: var(--muted); border-top: 1px dashed #E3E3E6; padding-top: 12px; }
+    .feat-side .for b { color: var(--orange); margin-right: 6px; }
+    .btns { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+      background: var(--dark); color: #fff; font-size: 13.5px; font-weight: 700;
+      padding: 10px 16px; border-radius: 10px;
+    }
+    .btn svg { width: 15px; height: 15px; }
+    .btn.ghost { background: transparent; color: var(--ink); border: 1px solid #DADADF; }
+    .btn:hover { opacity: .85; }
+
+    .feats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start; }
+    @media (max-width: 560px) { .feats { grid-template-columns: 1fr; } }
+    .feat { background: var(--light); border-radius: 14px; padding: 16px 18px; }
+    .feat h4 { font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .feat h4::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
+    .feat p { margin-top: 5px; font-size: 13.5px; color: var(--muted); }
+
+    /* ---------- 오렌지 원칙 밴드 ---------- */
+    .band-wrap { padding: 48px 0; }
+    .band {
+      background: linear-gradient(120deg, var(--orange) 0%, var(--orange-2) 100%);
+      border-radius: 26px; padding: 40px; color: #fff;
+      display: grid; grid-template-columns: 300px 1fr; gap: 36px; align-items: center;
+      box-shadow: 0 14px 40px rgba(242,106,46,.25);
+    }
+    @media (max-width: 860px) { .band { grid-template-columns: 1fr; padding: 30px 24px; gap: 22px; } }
+    .band .label { background: #fff; color: var(--orange); }
+    .band h2 { margin-top: 14px; font-size: 28px; font-weight: 800; line-height: 1.35; }
+    .band ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .band ul { grid-template-columns: 1fr; } }
+    .band li { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: 16px 18px; }
+    .band li b { display: block; font-size: 15.5px; }
+    .band li span { display: block; margin-top: 4px; font-size: 13.5px; color: #FFF3EC; }
+
+    /* ---------- FAQ ---------- */
+    .faq-sec { padding: 48px 0 72px; }
+    .faq { margin-top: 32px; background: #fff; border-radius: 22px; padding: 8px 30px; box-shadow: 0 6px 24px rgba(0,0,0,.05); }
+    .faq details { border-bottom: 1px solid #EDEDEF; padding: 20px 0; }
+    .faq details:last-child { border-bottom: 0; }
+    .faq summary { cursor: pointer; list-style: none; font-weight: 700; font-size: 15.5px; display: flex; justify-content: space-between; gap: 16px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::before { content: "Q"; color: var(--orange); font-weight: 900; margin-right: -4px; }
+    .faq summary span { flex: 1; }
+    .faq summary::after { content: "+"; color: var(--orange); font-size: 22px; line-height: 1; transition: transform .2s; }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details p { margin-top: 10px; padding-left: 22px; font-size: 14.5px; color: #4A4A50; }
+
+    /* ---------- 문의 (다크 + 오렌지) ---------- */
+    .contact { background: var(--dark); color: #fff; padding: 80px 0; text-align: center; position: relative; overflow: hidden; }
+    .contact::before {
+      content: "CONTACT"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      font-size: clamp(80px, 16vw, 200px); font-weight: 900; color: rgba(255,255,255,.035); white-space: nowrap;
+    }
+    .contact > * { position: relative; }
+    .contact h2 { margin-top: 14px; font-size: clamp(22px, 3vw, 30px); font-weight: 800; line-height: 1.4; }
+    .contact h2 em { font-style: normal; color: var(--orange-2); }
+    .contact p { margin-top: 10px; color: var(--muted-dark); font-size: 15px; }
+    .contact .mail {
+      display: inline-block; margin-top: 26px; background: var(--orange); color: #fff; text-decoration: none;
+      font-weight: 800; padding: 14px 28px; border-radius: 999px;
+    }
+    .contact .mail:hover { background: var(--orange-2); }
+
+    footer { background: #161617; color: #8A8A90; font-size: 13px; padding: 26px 0; }
+    footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    footer nav { display: flex; gap: 14px; }
+    footer a { text-decoration: none; }
+    footer a:hover { color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 다크 히어로 + 앱 4종 ===== -->
+  <div class="dark">
+    <div class="wrap">
+      <header class="topbar">
+        <a class="brand" href="#"><img src="icons/jrobin.png" alt="">JROBIN</a>
+        <nav aria-label="주요 메뉴">
+          <a href="#apps">네 가지 앱</a>
+          <a href="#features">주요 기능</a>
+          <a href="#principles">공통 원칙</a>
+          <a href="#faq">자주 묻는 질문</a>
+          <a href="#contact">문의하기</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <span class="label">Jrobin Apps</span>
+        <h1 class="title">일상을 가볍게 정리하는<br><em>작은 앱들</em>을 만듭니다</h1>
+        <div class="intro">
+          <p>명함, 모임 회비, 하루의 기록, 전시와 공연 나들이까지. 매일 마주치는 작은 번거로움을 덜어 주는 앱을 만듭니다. 꼭 필요한 기능만 쓰기 쉽게 담았습니다.</p>        </div>
+
+        <div class="app-grid" id="apps">
+          <a class="app-card" href="#features-bizcard">
+            <span class="pill">명함 스캔 · 관리</span>
+            <div class="head"><img src="icons/namecard.png" alt=""><h3>명함지갑</h3></div>
+            <p>받은 명함, 찍기만 하면 정리 끝.</p>
+            <span class="more">자세히 보기 ↓</span>
+          </a>
+          <a class="app-card" href="#features-club">
+            <span class="pill">모임 회비 · 회계</span>
+            <div class="head"><img src="icons/meeting.png" alt=""><h3>모임총무</h3></div>
+            <p>총무의 엑셀과 영수증 봉투를 앱 하나로.</p>
+            <span class="more">자세히 보기 ↓</span>
+          </a>
+          <a class="app-card" href="#features-diary">
+            <span class="pill">순간 메모 · 일기</span>
+            <div class="head"><img src="icons/momentday.png" alt=""><h3>찰나의하루</h3></div>
+            <p>한 줄씩 남긴 순간이, 저녁엔 한 편의 일기로.</p>
+            <span class="more">자세히 보기 ↓</span>
+          </a>
+          <a class="app-card" href="#features-artlog">
+            <span class="pill">전시 · 공연 · 축제</span>
+            <div class="head"><img src="icons/artlog.png" alt=""><h3>아트로그</h3></div>
+            <p>이번 주말, 어디서 무엇을 볼까?</p>
+            <span class="more">자세히 보기 ↓</span>
+          </a>
+        </div>
+      </section>
+
+      <div class="arrow" aria-hidden="true"><div class="line"></div><div class="head"></div></div>
+      <div class="bridge">
+        <strong>네 가지 앱이 각자의 자리에서<br><em>필요한 순간에 일을 대신</em>해 드립니다</strong>      </div>
     </div>
+  </div>
 
-    {% endfor %}
+  <!-- ===== 밝은 영역: 앱별 기능 ===== -->
+  <section class="light" id="features">
+    <div class="wrap">
+      <span class="label text">Main Features</span>
+      <h2 class="title">앱마다 꼭 필요한 기능을<br>골라 담았어요</h2>
+      <div class="intro">
+        <p>자주 쓰는 기능은 더 빠르게, 복잡한 일은 더 단순하게. 각 앱이 어떤 순간에 무엇을 대신해 주는지 살펴보세요.</p>      </div>
 
+      <div class="feat-list">
+        <!-- 명함지갑 -->
+        <article class="feat-card" id="features-bizcard">
+          <div class="feat-side">
+            <span class="pill"><img src="icons/namecard.png" alt="">명함 스캔 · 관리</span>
+            <h3>명함지갑</h3>
+            <p class="lead">받은 명함, 찍기만 하면 정리 끝.</p>
+            <p class="desc">명함을 카메라로 찍으면 이름, 회사, 직책, 전화번호, 이메일, 주소를 자동으로 읽어 입력합니다. 종이 명함을 휴대폰 안에서 검색하고, 연락하고, 약속까지 챙깁니다.</p>
+            <p class="for"><b>이런 분께</b>명함을 자주 주고받는 분, 명함첩을 들고 다니기 번거로운 분</p>
+            <div class="btns">
+              <a class="btn" href="https://play.google.com/store/apps/details?id=com.juwonheo.namecardscanner" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 2.5v19l10-9.5L4 2.5zm11.5 8L6.8 3.6l10.9 6.2-2.2.7zm0 3l2.2.7L6.8 20.4l8.7-6.9zm3.6-2.4L21 12l-1.9 1L16.8 12l2.3-.9z"/></svg>Google Play에서 받기
+              </a>
+            </div>
+          </div>
+          <div class="feats">
+            <div class="feat"><h4>명함 자동 인식</h4><p>카메라·갤러리 사진에서 글자를 읽어 항목별로 채웁니다. 앞뒷면 모두 저장됩니다.</p></div>
+            <div class="feat"><h4>AI로 등록</h4><p>지원 기기에서는 온디바이스 AI가 기기 안에서 명함을 분석해 더 정확히 입력합니다.</p></div>
+            <div class="feat"><h4>검색 · 정렬 · 그룹</h4><p>이름·회사·최신순 정렬, 즐겨찾기와 그룹, 메모 필터로 빠르게 찾습니다.</p></div>
+            <div class="feat"><h4>바로 연락하기</h4><p>전화·이메일 연결, 휴대폰 연락처 저장, 주소 길찾기를 바로 실행합니다.</p></div>
+            <div class="feat"><h4>약속 관리 · 알림</h4><p>명함의 상대와 잡은 약속을 등록하면 정해 둔 시각에 알려 줍니다.</p></div>
+            <div class="feat"><h4>넓은 화면 · 백업</h4><p>태블릿·폴더블 2단 보기와 백업 파일 내보내기·복원을 지원합니다.</p></div>
+          </div>
+        </article>
 
+        <!-- 모임총무 -->
+        <article class="feat-card" id="features-club">
+          <div class="feat-side">
+            <span class="pill"><img src="icons/meeting.png" alt="">모임 회비 · 회계</span>
+            <h3>모임총무</h3>
+            <p class="lead">총무의 엑셀과 영수증 봉투를 앱 하나로.</p>
+            <p class="desc">동호회, 동창회, 친목 모임의 회비 납부와 수입·지출, 출석과 벌금을 한 곳에서 관리하고, PDF 회계 보고서로 회원들과 바로 공유합니다.</p>
+            <p class="for"><b>이런 분께</b>회비와 지출을 정리하고 투명하게 결산을 보여 주고 싶은 총무</p>
+            <div class="btns">
+              <a class="btn" href="https://play.google.com/store/apps/details?id=com.juwonheo.meetingsecretary" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 2.5v19l10-9.5L4 2.5zm11.5 8L6.8 3.6l10.9 6.2-2.2.7zm0 3l2.2.7L6.8 20.4l8.7-6.9zm3.6-2.4L21 12l-1.9 1L16.8 12l2.3-.9z"/></svg>Google Play에서 받기
+              </a>
+            </div>
+          </div>
+          <div class="feats">
+            <div class="feat"><h4>회원별 회비 관리</h4><p>월별·연별 납부 현황을 한눈에 보고 일괄납부와 면제를 처리합니다.</p></div>
+            <div class="feat"><h4>수입 · 지출 장부</h4><p>날짜·시각 기록과 영수증 사진 첨부, 원하는 기간별 내역 조회를 제공합니다.</p></div>
+            <div class="feat"><h4>PDF 회계 보고서</h4><p>월간·연간·기간별 보고서를 자동으로 만들고, 영수증 사진도 함께 넣을 수 있습니다.</p></div>
+            <div class="feat"><h4>출석부 · 벌금</h4><p>출석 체크와 사진 기록, 결석·미납 벌금 집계를 함께 관리합니다.</p></div>
+            <div class="feat"><h4>미납 안내 · 납부일 알림</h4><p>미납 내역을 문자·카카오톡으로 안내하고, 납입일이 되면 알려 줍니다.</p></div>
+            <div class="feat"><h4>회원 · 직책 · 백업</h4><p>직책과 가입·탈퇴 기간을 관리하고, 백업 파일로 새 휴대폰에 옮깁니다.</p></div>
+          </div>
+        </article>
 
-</div>
+        <!-- 찰나의하루 -->
+        <article class="feat-card" id="features-diary">
+          <div class="feat-side">
+            <span class="pill"><img src="icons/momentday.png" alt="">순간 메모 · 일기</span>
+            <h3>찰나의하루</h3>
+            <p class="lead">한 줄씩 남긴 순간이, 저녁엔 한 편의 일기로.</p>
+            <p class="desc">"점심 국수", "회의함", "비 옴"처럼 짧게 적어 두기만 하세요. 하루가 끝나면 남긴 메모를 자연스러운 일기 문장으로 다듬어 줍니다.</p>
+            <p class="for"><b>이런 분께</b>일기를 쓰고 싶지만 매일 길게 쓰기는 어려운 분</p>
+            <div class="btns">
+              <a class="btn" href="https://play.google.com/store/apps/details?id=com.juwonheo.momentday" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 2.5v19l10-9.5L4 2.5zm11.5 8L6.8 3.6l10.9 6.2-2.2.7zm0 3l2.2.7L6.8 20.4l8.7-6.9zm3.6-2.4L21 12l-1.9 1L16.8 12l2.3-.9z"/></svg>Google Play에서 받기
+              </a>
+            </div>
+          </div>
+          <div class="feats">
+            <div class="feat"><h4>순간기록</h4><p>떠오를 때마다 한 줄 메모와 사진을 남기고, 홈 화면 위젯에서 바로 입력합니다.</p></div>
+            <div class="feat"><h4>일기 다듬기</h4><p>원문 단어는 그대로 두고 시간대와 키워드를 살려 일기체 문장과 제목을 만듭니다.</p></div>
+            <div class="feat"><h4>AI로 일기 다듬기</h4><p>지원 기기에서는 온디바이스 AI가 기기 안에서 기분과 분위기를 살려 다듬습니다.</p></div>
+            <div class="feat"><h4>히스토리 · 달력 · 검색</h4><p>지난 기록을 달력으로 보고 제목·내용·날짜로 찾으며, 할 일도 관리합니다.</p></div>
+            <div class="feat"><h4>월말 회고</h4><p>한 달의 기록 수, 자주 쓴 단어, 감정 흐름, 가장 행복했던 날을 모아 줍니다.</p></div>
+            <div class="feat"><h4>앱 잠금 · 백업</h4><p>비밀번호·생체인증 잠금과 백업 파일 내보내기·복원을 지원합니다.</p></div>
+          </div>
+        </article>
+
+        <!-- 아트로그 -->
+        <article class="feat-card" id="features-artlog">
+          <div class="feat-side">
+            <span class="pill"><img src="icons/artlog.png" alt="">전시 · 공연 · 축제</span>
+            <h3>아트로그</h3>
+            <p class="lead">이번 주말, 어디서 무엇을 볼까?</p>
+            <p class="desc">전국 미술관·박물관의 전시부터 뮤지컬, 연극, 콘서트, 축제까지 지역별로 찾아보고, 다녀온 뒤에는 관람후기로 나만의 문화 기록을 남깁니다.</p>
+            <p class="for"><b>이런 분께</b>주말 나들이 장소를 찾는 분, 전시와 공연을 기록하고 싶은 분</p>
+            <div class="btns">
+              <a class="btn" href="https://play.google.com/store/apps/details?id=com.juwonheo.artinfo" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 2.5v19l10-9.5L4 2.5zm11.5 8L6.8 3.6l10.9 6.2-2.2.7zm0 3l2.2.7L6.8 20.4l8.7-6.9zm3.6-2.4L21 12l-1.9 1L16.8 12l2.3-.9z"/></svg>Google Play에서 받기
+              </a>
+              <a class="btn ghost" href="https://art-log.kr" target="_blank" rel="noopener">웹에서 보기 ↗</a>
+            </div>
+          </div>
+          <div class="feats">
+            <div class="feat"><h4>장르 · 지역별 탐색</h4><p>전시·뮤지컬·연극·콘서트·축제 등 9개 장르를 지역별로, 임박·상설·무료 일정까지 봅니다.</p></div>
+            <div class="feat"><h4>상세 정보 · 길찾기</h4><p>기간·장소·출연진·예매 링크와 예매 순위 TOP 10, 약도와 길찾기를 제공합니다.</p></div>
+            <div class="feat"><h4>내 보관함 · 임박 알림</h4><p>찜한 일정이 끝나기 전에 알려 주고, 홈 화면 위젯으로 바로 확인합니다.</p></div>
+            <div class="feat"><h4>관람후기</h4><p>다녀온 전시와 공연에 사진·감상을 남기고 포스터도 함께 보관합니다.</p></div>
+            <div class="feat"><h4>명화이야기</h4><p>작가·사조·미술관별로 유명 작품 뒤에 숨은 이야기를 읽고 북마크합니다.</p></div>
+            <div class="feat"><h4>웹 · 기기 간 동기화</h4><p>구글 드라이브 동기화로 다른 기기와 웹(art-log.kr)에서 함께 씁니다.</p></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 오렌지 원칙 밴드 -->
+      <div class="band-wrap" id="principles">
+        <div class="band">
+          <div>
+            <span class="label">Our Principles</span>
+            <h2>네 앱이<br>함께 지키는 것</h2>
+          </div>
+          <ul>
+            <li><b>회원가입 없이</b><span>설치하고 바로 씁니다. 아이디나 비밀번호를 만들 필요가 없습니다.</span></li>
+            <li><b>내 기기에만 저장</b><span>내가 입력한 명함, 장부, 일기, 후기는 개발자 서버로 전송되지 않습니다.</span></li>
+            <li><b>AI도 기기 안에서</b><span>AI 기능은 온디바이스 AI로만 처리해 내용이 밖으로 나가지 않습니다.</span></li>
+            <li><b>직접 백업 · 복원</b><span>백업 파일을 만들어 두면 휴대폰을 바꿔도 그대로 옮길 수 있습니다.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <section class="faq-sec" id="faq">
+        <span class="label text">FAQ</span>
+        <h2 class="title">자주 묻는 질문</h2>
+        <div class="faq">
+          <details name="faq">
+            <summary><span>앱은 무료인가요?</span></summary>
+            <p>네, 네 앱 모두 무료로 내려받아 사용할 수 있습니다. 화면에 광고(Google AdMob)가 표시됩니다.</p>
+          </details>
+          <details name="faq">
+            <summary><span>입력한 데이터는 어디에 저장되나요?</span></summary>
+            <p>사용자의 휴대폰 안에만 저장되며 개발자 서버로 보내지 않습니다. 아트로그에서 구글 드라이브 동기화를 직접 켠 경우에는 본인의 구글 드라이브에 함께 저장됩니다.</p>
+          </details>
+          <details name="faq">
+            <summary><span>휴대폰을 바꾸면 데이터를 옮길 수 있나요?</span></summary>
+            <p>각 앱의 설정에서 백업 파일을 만든 뒤, 새 휴대폰에서 같은 앱을 설치하고 그 파일로 복원하면 됩니다. 앱을 지우기 전이나 기기를 바꾸기 전에는 꼭 백업해 주세요.</p>
+          </details>
+          <details name="faq">
+            <summary><span>AI 기능이 제 휴대폰에서는 보이지 않아요.</span></summary>
+            <p>명함지갑의 "AI로 등록"과 찰나의하루의 "AI로 일기 다듬기"는 Gemini Nano 같은 온디바이스 AI를 지원하는 일부 최신 기기에서만 동작합니다. 지원하지 않는 기기에서도 명함 자동 인식과 일기 다듬기 기능은 그대로 쓸 수 있습니다.</p>
+          </details>
+          <details name="faq">
+            <summary><span>아트로그의 전시·공연 정보는 어디서 오나요?</span></summary>
+            <p>한국문화정보원, 한국관광공사, 공연예술통합전산망(KOPIS) 등의 공공데이터를 바탕으로 합니다. 일정이 바뀔 수 있으니 관람 전에는 해당 기관의 공식 안내를 한 번 더 확인해 주세요.</p>
+          </details>
+          <details name="faq">
+            <summary><span>개인정보 처리방침과 이용약관은 어디서 보나요?</span></summary>
+            <p>각 앱의 설정 화면에서 확인할 수 있습니다.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===== 문의 ===== -->
+  <section class="contact" id="contact">
+    <span class="label">Contact</span>
+    <h2>불편한 점이나<br><em>바라는 기능</em>이 있으신가요?</h2>
+    <p>오류 제보, 기능 제안, 그 밖의 문의 모두 메일로 보내 주세요.</p>
+    <a class="mail" href="mailto:hwd9093@gmail.com">hwd9093@gmail.com</a>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <nav>
+        <a href="#features-bizcard">명함지갑</a>
+        <a href="#features-club">모임총무</a>
+        <a href="#features-diary">찰나의하루</a>
+        <a href="#features-artlog">아트로그</a>
+      </nav>
+      <span>© 2026 Jrobin. All rights reserved.</span>
+    </div>
+  </footer>
+</body>
+</html>
